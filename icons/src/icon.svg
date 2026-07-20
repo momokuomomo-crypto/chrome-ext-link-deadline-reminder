@@ -1,0 +1,11 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <rect width="128" height="128" rx="28" fill="#b45309"/>
+  <!-- 時計の文字盤 -->
+  <circle cx="60" cy="68" r="34" fill="#ffffff"/>
+  <!-- 時計の針 -->
+  <line x1="60" y1="68" x2="60" y2="46" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+  <line x1="60" y1="68" x2="76" y2="68" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+  <!-- リンク（鎖）のモチーフ -->
+  <rect x="30" y="14" width="34" height="18" rx="9" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <rect x="52" y="24" width="34" height="18" rx="9" fill="none" stroke="#ffffff" stroke-width="7"/>
+</svg>

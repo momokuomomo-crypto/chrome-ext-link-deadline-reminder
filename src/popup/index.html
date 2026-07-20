@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>リンク期限リマインダー</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>リンク期限リマインダー</h1>
+
+    <section id="overdue-section">
+      <h2>期限切れ・未確認</h2>
+      <ul id="overdue-list" class="entry-list"></ul>
+      <p id="overdue-empty" class="empty-state" hidden>期限切れのリマインダーはありません。</p>
+    </section>
+
+    <section id="register-section">
+      <h2>このページを登録</h2>
+      <p id="tab-blocked-message" class="hint" hidden>
+        このページ（chrome://等）は登録できません。通常のWebページ（http/https）を開いた状態でお試しください。
+      </p>
+      <form id="register-form">
+        <p id="tab-title" class="tab-title"></p>
+        <p id="tab-url" class="tab-url"></p>
+        <label>
+          期限日時
+          <input type="datetime-local" id="due-input" required />
+        </label>
+        <button type="submit" id="register-button">リマインダーを登録</button>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <p id="form-success" class="success" hidden></p>
+      </form>
+    </section>
+
+    <section id="scheduled-section">
+      <h2>予定</h2>
+      <ul id="scheduled-list" class="entry-list"></ul>
+      <p id="scheduled-empty" class="empty-state" hidden>登録済みのリマインダーはありません。</p>
+    </section>
+
+    <section id="history-section">
+      <h2>確認済み履歴</h2>
+      <ul id="history-list" class="entry-list scrollable"></ul>
+      <p id="history-empty" class="empty-state" hidden>履歴はありません。</p>
+      <button id="delete-history-button" class="danger">履歴を全件削除</button>
+    </section>
+
+    <script type="module" src="popup.ts"></script>
+  </body>
+</html>
