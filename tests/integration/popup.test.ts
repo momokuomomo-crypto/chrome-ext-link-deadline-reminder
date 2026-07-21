@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import chrome from "sinon-chrome";
 import { registerReminder } from "../../src/shared/storage";
 
-const NOW = new Date("2026-07-21T00:00:00.000Z").getTime();
+// 固定の過去日時をハードコードすると、実行時の現在時刻がその値を追い越した
+// 時点でテストが壊れる（実際に本セッション中に発生した：popup.ts側は
+// Date.now()で判定するため、NOWが過去になると「予定」のはずのエントリが
+// 「期限超過」に分類されてしまう）。実行時点のDate.now()を使うことで、
+// このテストファイルが未来永劫壊れないようにする。
+const NOW = Date.now();
 
 function mountPopupDom(): void {
   document.body.innerHTML = `

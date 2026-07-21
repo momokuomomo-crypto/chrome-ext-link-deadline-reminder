@@ -9,6 +9,7 @@ import {
   loadStorage,
   registerReminder,
   SOFT_LIMIT_BYTES,
+  UnsupportedSchemaError,
 } from "../../src/shared/storage";
 
 const NOW = new Date("2026-07-21T00:00:00.000Z").getTime();
@@ -249,5 +250,13 @@ describe("loadStorage：破損データの補正", () => {
 
     const storage = await loadStorage();
     expect(Object.keys(storage.entries)).toEqual([valid.entry.id]);
+  });
+
+  it("未知のschemaVersionの場合、空として黙って扱わず例外を投げる（監査で発見：将来schemaVersionを上げた際、既存の全データが無警告で消失するのを防ぐ）", async () => {
+    await chrome.storage.local.set({
+      reminders: { schemaVersion: 2, entries: { x: { id: "x" } } },
+    });
+
+    await expect(loadStorage()).rejects.toThrow(UnsupportedSchemaError);
   });
 });

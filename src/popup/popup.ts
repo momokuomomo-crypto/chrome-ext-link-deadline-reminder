@@ -133,7 +133,18 @@ function renderList(
 
 async function refresh(): Promise<void> {
   const now = Date.now();
-  const entries = await listEntries();
+  let entries: ReminderEntry[];
+  try {
+    entries = await listEntries();
+  } catch (error) {
+    // schemaVersion不整合等でlistEntries()が例外を投げた場合、無言で
+    // 一覧が空表示のまま固まらないよう、ユーザーに見える形でエラーを
+    // 表示する（監査で発見：この種のtry/catch欠如がある姉妹拡張機能
+    // chrome-ext-bookmark-inboxで指摘されたのと同種の問題）。
+    console.error("listEntries failed", error);
+    showFormError("一覧の取得に失敗しました。拡張機能を再読み込みしてください。");
+    return;
+  }
 
   const overdue = sortByDueAtAscending(
     entries.filter((entry) => getStatus(entry, now) === "overdue"),

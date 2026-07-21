@@ -42,7 +42,17 @@ function updateBadge(): Promise<void> {
 // （Stage5実装レビューでのblocker指摘に対応）。
 async function pollDueReminders(): Promise<void> {
   const now = Date.now();
-  const claimedEntries = await claimDueEntries(now);
+  let claimedEntries;
+  try {
+    claimedEntries = await claimDueEntries(now);
+  } catch (error) {
+    // schemaVersion不整合等でloadStorage()が例外を投げた場合、ここで
+    // 静かに諦める（badge・通知は今回スキップされるが、popupの一覧・
+    // countUnacknowledgedOverdue()も同じ理由で失敗するため、データを
+    // 誤って上書きするより安全側に倒す）。
+    console.error("pollDueReminders failed", error);
+    return;
+  }
   for (const entry of claimedEntries) {
     try {
       await chrome.notifications.create(toNotificationId(entry.id), {
@@ -81,7 +91,13 @@ async function handleNotificationClick(notificationId: string): Promise<void> {
   const id = fromNotificationId(notificationId);
   if (id === undefined) return;
 
-  const storage = await loadStorage();
+  let storage;
+  try {
+    storage = await loadStorage();
+  } catch (error) {
+    console.error("loadStorage failed (unsupported schema?)", error);
+    return;
+  }
   const entry = storage.entries[id];
   if (!entry) {
     chrome.notifications.clear(notificationId);

@@ -22,13 +22,33 @@ function isValidEntry(id: string, value: unknown): value is ReminderEntry {
   );
 }
 
+export class UnsupportedSchemaError extends Error {
+  constructor(actual: unknown) {
+    super(`未対応のschemaVersionです: ${String(actual)}`);
+    this.name = "UnsupportedSchemaError";
+  }
+}
+
 // 破損・旧バージョンのデータで通知処理や並び替えが例外化しないよう、
 // 各エントリの型を検証し、不正なものは破棄する（Stage5実装レビューでの
 // minor指摘に対応）。
+//
+// ただし、この検証はschemaVersion 1の形状を前提にしている。将来
+// schemaVersionを上げた際にstored.schemaVersionを無視して常に1として
+// 扱うと、旧形状のエントリが新しい必須フィールドの検証に全件失敗し、
+// 無警告で全データが破棄される（監査で発見：saveStorage()を呼ぶ全ての
+// 書き込み系関数が、この関数の戻り値をそのまま「現在の全データ」として
+// 上書き保存するため、silent-emptyは実質的な全データ消失になる）。
+// 何が期待される形状か判断できない未知のschemaVersionでは、空として
+// 扱わず例外を投げて停止する。
 export async function loadStorage(): Promise<ReminderStorage> {
   const result = await chrome.storage.local.get(STORAGE_KEY);
   const stored = result[STORAGE_KEY] as ReminderStorage | undefined;
-  if (!stored || typeof stored.entries !== "object" || stored.entries === null) {
+  if (!stored) return defaultStorage();
+  if (stored.schemaVersion !== 1) {
+    throw new UnsupportedSchemaError(stored.schemaVersion);
+  }
+  if (typeof stored.entries !== "object" || stored.entries === null) {
     return defaultStorage();
   }
   const entries: Record<string, ReminderEntry> = {};

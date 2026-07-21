@@ -143,6 +143,16 @@ describe("background: pollDueReminders（alarm発火）", () => {
     expect(chrome.notifications.create.called).toBe(false);
   });
 
+  it("未知のschemaVersionでclaimDueEntriesが例外を投げても、未処理rejectionにならず静かに諦める（監査で発見）", async () => {
+    await chrome.storage.local.set({ reminders: { schemaVersion: 2, entries: {} } });
+    await loadBackgroundFresh();
+    await flushMicrotasks();
+
+    await triggerAlarm("deadline-reminder-poll");
+
+    expect(chrome.notifications.create.called).toBe(false);
+  });
+
   it("alarm発火後にbadgeを未確認・期限切れ件数へ更新する", async () => {
     await loadBackgroundFresh();
     await flushMicrotasks();
